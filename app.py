@@ -24,8 +24,7 @@ if not app.config["SECRET_KEY"]:
 CORS(
     app,
     supports_credentials=True,
-    origins=["http://127.0.0.1:5500"]
-)
+    origins=["https://broffles-1.onrender.com"]
 
 db = SQLAlchemy(app)
 
