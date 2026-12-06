@@ -1,0 +1,18 @@
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #fdf8f6;
+    color: #3d2314;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f9f1ed;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #6b4423;
+    border-radius: 4px;
+}
