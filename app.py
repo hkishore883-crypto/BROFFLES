@@ -15,7 +15,8 @@ app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///broffles.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SAMESITE"] = "None"
+app.config["SESSION_COOKIE_SECURE"] = True
 
 if not app.config["SECRET_KEY"]:
     raise RuntimeError("SECRET_KEY is missing from .env")
@@ -25,7 +26,7 @@ CORS(
     app,
     supports_credentials=True,
     origins=["https://broffles-1.onrender.com"]
-
+)
 db = SQLAlchemy(app)
 
 
