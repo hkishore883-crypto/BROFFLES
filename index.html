@@ -3873,23 +3873,24 @@ function updateAnalytics() {
     const totalOrders = orders.length;
 
     const totalRevenue = orders
-        .filter(order => order.status !== 'Cancelled')
-        .reduce((sum, order) => sum + order.total, 0);
+        .filter(order => 
+            order.status.trim().toLowerCase() === 'delivered'
+        )
+        .reduce((sum, order) => sum + Number(order.total || 0), 0);
 
     console.log("Total Orders:", totalOrders);
     console.log("Total Revenue:", totalRevenue);
 }
-
         function renderAdminOrders() {
             if (!isAdminAuthenticated()) return;
             const filter = document.getElementById('filter-status').value;
             const tbody = document.getElementById('admin-orders-table');
             const filtered = filter === 'all' ? orders : orders.filter(o => o.status === filter);
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-chocolate-400">No orders found.</td></tr>`;
-                return;
-            }
+if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-chocolate-400">No orders found.</td></tr>`;
+    updateAnalytics();
+    return;
+}
 
             tbody.innerHTML = filtered.map((order) => {
                 const statusColors = {
