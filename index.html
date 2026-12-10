@@ -3684,11 +3684,13 @@ async function checkoutOrder() {
             })
         });
 
-        const data = await response.json();
+     
+const data = await response.json();
 
-        if (!response.ok || data.status !== 'success') {
-            throw new Error(data.error || 'Order could not be saved');
-        }
+if (!response.ok) {
+    throw new Error(data.error || 'Order could not be saved');
+}
+
 
         let whatsappText = `🍽️ *NEW BROFFLES ORDER* (${orderId}) 🍽️\n\n`;
         whatsappText += `👤 *Customer:* ${name}\n`;
