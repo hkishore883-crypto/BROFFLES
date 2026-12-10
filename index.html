@@ -3873,13 +3873,21 @@ function updateAnalytics() {
     const totalOrders = orders.length;
 
     const totalRevenue = orders
-        .filter(order => 
-            order.status.trim().toLowerCase() === 'delivered'
-        )
+        .filter(order => order.status.trim().toLowerCase() === 'delivered')
         .reduce((sum, order) => sum + Number(order.total || 0), 0);
 
-    console.log("Total Orders:", totalOrders);
-    console.log("Total Revenue:", totalRevenue);
+    const pendingOrders = orders.filter(order =>
+        order.status.trim().toLowerCase() === 'pending'
+    ).length;
+
+    const deliveredOrders = orders.filter(order =>
+        order.status.trim().toLowerCase() === 'delivered'
+    ).length;
+
+    document.getElementById('stat-revenue').textContent = '₹' + totalRevenue;
+    document.getElementById('stat-total-orders').textContent = totalOrders;
+    document.getElementById('stat-pending-orders').textContent = pendingOrders;
+    document.getElementById('stat-completed-orders').textContent = deliveredOrders;
 }
         function renderAdminOrders() {
             if (!isAdminAuthenticated()) return;
