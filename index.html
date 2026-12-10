@@ -3869,6 +3869,16 @@ async function loadOrdersFromServer() {
         showToast('Unable to load orders: ' + error.message);
     }
 }
+function updateAnalytics() {
+    const totalOrders = orders.length;
+
+    const totalRevenue = orders
+        .filter(order => order.status !== 'Cancelled')
+        .reduce((sum, order) => sum + order.total, 0);
+
+    console.log("Total Orders:", totalOrders);
+    console.log("Total Revenue:", totalRevenue);
+}
 
         function renderAdminOrders() {
             if (!isAdminAuthenticated()) return;
@@ -3949,7 +3959,6 @@ async function updateOrderStatus(id, newStatus) {
 
         ord.status = newStatus;
         renderAdminOrders();
-        updateAnalytics();
 
         showToast(`Order ${id} status updated to ${newStatus}`);
 
