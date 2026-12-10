@@ -198,6 +198,7 @@ def login_required(*roles):
 
             if "user_id" not in session:
                 return jsonify({
+                    "status": "error",
                     "error": "Please login"
                 }), 401
 
@@ -208,6 +209,7 @@ def login_required(*roles):
 
             if not user or user.role not in roles:
                 return jsonify({
+                    "status": "error",
                     "error": "Access denied"
                 }), 403
 
@@ -414,7 +416,7 @@ def place_order():
 
     data = request.get_json() or {}
 
-    customer_name = data.get("customer_name") or ""
+    customer_name = data.get("customer_name") or data.get("name") or ""
     customer_name = customer_name.strip()
 
     items = data.get("items")
@@ -466,7 +468,6 @@ def place_order():
         db.session.flush()
 
         if not order.order_code:
-
             order.order_code = f"#BRF-{order.id:04d}"
 
         db.session.commit()
@@ -482,9 +483,7 @@ def place_order():
 
         db.session.rollback()
 
-        app.logger.exception(
-            "Order save failed"
-        )
+        app.logger.exception("Order save failed")
 
         return jsonify({
             "status": "error",
@@ -502,23 +501,28 @@ def get_orders():
         Order.id.desc()
     ).all()
 
-    return jsonify([
-        {
-            "id": order.id,
-            "order_code": order.order_code or f"#BRF-{order.id:04d}",
-            "customer_name": order.customer_name,
-            "name": order.customer_name,
-            "phone": order.phone,
-            "address": order.address or "",
-            "items": order.items,
-            "total": order.total,
-            "payment": order.payment or "COD",
-            "status": order.status,
-            "time": order.created_at.strftime("%I:%M %p")
-            if order.created_at else ""
-        }
-        for order in orders
-    ])
+    return jsonify({
+        "status": "success",
+        "orders": [
+            {
+                "id": order.id,
+                "order_code": order.order_code or f"#BRF-{order.id:04d}",
+                "customer_name": order.customer_name,
+                "name": order.customer_name,
+                "phone": order.phone,
+                "address": order.address or "",
+                "items": order.items,
+                "total": order.total,
+                "payment": order.payment or "COD",
+                "status": order.status,
+                "time": order.created_at.strftime("%I:%M %p")
+                if order.created_at else "",
+                "created_at": order.created_at.isoformat()
+                if order.created_at else None
+            }
+            for order in orders
+        ]
+    })
 
 
 # ADMIN AND STAFF: UPDATE ORDER STATUS
@@ -574,4 +578,3 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 5000))
     )
-
